@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ember &amp; Oak — Hand-poured Candles</title>
+  <meta name="description" content="Ember & Oak hand-pours small-batch soy candles with natural fragrance. Clean burn, cozy scents, made to order." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🕯️</text></svg>" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">🕯️</span>
+        <span class="brand-text">Ember <em>&amp;</em> Oak</span>
+      </a>
+      <nav class="site-nav">
+        <a href="#shop">Shop</a>
+        <a href="#story">Our Story</a>
+        <a href="#care">Candle Care</a>
+      </nav>
+      <button id="cart-toggle" class="cart-toggle" aria-label="Open cart">
+        Cart <span id="cart-count" class="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Small batch · Soy wax · Hand poured</p>
+          <h1>Light that feels like home.</h1>
+          <p class="lede">Clean-burning soy candles with fragrance worth lingering over. Poured by hand in small batches, never mass produced.</p>
+          <a class="btn btn-primary" href="#shop">Shop the collection</a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-candle"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop" class="shop">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>The Collection</h2>
+          <p>Eight scents, each poured to order in a reusable amber glass vessel.</p>
+        </div>
+        <div id="product-grid" class="product-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="story" class="story">
+      <div class="wrap story-inner">
+        <div class="story-art" aria-hidden="true"></div>
+        <div class="story-copy">
+          <h2>Made slowly, on purpose.</h2>
+          <p>Ember &amp; Oak started on a kitchen table with a thermometer, a stack of fragrance samples, and a stubborn belief that a candle should fill a room without filling your head with synthetic perfume.</p>
+          <p>Every candle is poured from 100% soy wax with cotton wicks and phthalate-free fragrance oils. We pour to order, so the candle on your shelf was almost certainly made the same week it shipped.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="care" class="care">
+      <div class="wrap">
+        <div class="section-head"><h2>Candle Care</h2></div>
+        <div class="care-grid">
+          <div class="care-card"><h3>First burn</h3><p>Let the wax melt edge-to-edge on the first light (about 2–3 hours). It sets the memory and prevents tunneling.</p></div>
+          <div class="care-card"><h3>Trim the wick</h3><p>Keep the wick trimmed to ¼ inch before each burn for a clean, even flame and less soot.</p></div>
+          <div class="care-card"><h3>Know when to stop</h3><p>Retire the candle when ½ inch of wax remains to protect the vessel — then reuse the jar.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="brand"><span class="brand-mark">🕯️</span> Ember &amp; Oak</p>
+      <p class="muted">Hand-poured small-batch candles. This is a demo storefront.</p>
+    </div>
+  </footer>
+
+  <!-- Cart drawer -->
+  <div id="cart-overlay" class="cart-overlay" hidden></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-hidden="true" aria-label="Shopping cart">
+    <div class="cart-head">
+      <h2>Your Cart</h2>
+      <button id="cart-close" class="icon-btn" aria-label="Close cart">×</button>
+    </div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-foot">
+      <div class="cart-total-row">
+        <span>Subtotal</span>
+        <strong id="cart-total">$0.00</strong>
+      </div>
+      <button id="checkout-btn" class="btn btn-primary btn-block" disabled>Checkout</button>
+      <p class="muted small">Free shipping on orders over $60.</p>
+    </div>
+  </aside>
+
+  <!-- Checkout dialog -->
+  <dialog id="checkout-dialog" class="checkout-dialog">
+    <form method="dialog" id="checkout-form">
+      <h2>Checkout</h2>
+      <div id="checkout-summary" class="checkout-summary"></div>
+      <p class="muted small">This is a demo store. No payment is processed and no card details are collected.</p>
+      <div class="checkout-actions">
+        <button value="cancel" class="btn">Keep shopping</button>
+        <button value="confirm" id="place-order" class="btn btn-primary">Place demo order</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

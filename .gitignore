@@ -1,0 +1,16 @@
+# Local tooling / agent config (machine-local, not for publishing)
+.claude/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Node (only if you later add tooling)
+node_modules/
+dist/
