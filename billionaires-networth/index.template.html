@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Top 20 Billionaires — Net Worth Over Time</title>
+<meta name="description" content="Estimated net worth of the world's top 20 billionaires over time, from Forbes Real-Time Billionaires snapshots (2019–2026)." />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a30; --panel2:#0f1729; --line:#1f2a44;
+    --text:#e8edf7; --muted:#94a3c4; --accent:#5b9dff; --chip:#1a2440;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1500px;margin:0 auto;padding:28px 22px 48px}
+  header h1{font-size:clamp(22px,3vw,34px);margin:0 0 6px;letter-spacing:-.02em}
+  header .sub{color:var(--muted);font-size:15px;margin:0 0 2px}
+  header .src{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 14px}
+  .btn{background:var(--chip);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;transition:.12s}
+  .btn:hover{border-color:var(--accent);color:#fff}
+  .btn.active{background:var(--accent);border-color:var(--accent);color:#08122a;font-weight:600}
+  .layout{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+  @media (max-width:980px){.layout{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:14px;padding:14px}
+  .chartbox{position:relative;height:min(68vh,680px)}
+  .legend{max-height:min(68vh,680px);overflow:auto}
+  .legend h3{margin:2px 4px 10px;font-size:13px;color:var(--muted);font-weight:600;
+    text-transform:uppercase;letter-spacing:.06em}
+  .li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;
+    cursor:pointer;transition:.1s;user-select:none}
+  .li:hover{background:var(--chip)}
+  .li.off{opacity:.4}
+  .li.off .nm{text-decoration:line-through}
+  .sw{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+  .rk{width:22px;color:var(--muted);font-size:12px;text-align:right;flex:0 0 auto}
+  .nm{flex:1;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wv{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  footer{color:var(--muted);font-size:12.5px;margin-top:22px;line-height:1.6}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:6px}
+  .stats b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The World's Top&nbsp;20 Billionaires</h1>
+    <p class="sub">Estimated net worth over time — the current top 20, tracked back through history.</p>
+    <div class="stats" id="stats"></div>
+    <p class="src" id="src"></p>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn" data-act="all">Show all</button>
+    <button class="btn" data-act="none">Hide all</button>
+    <button class="btn" data-act="top5">Top 5</button>
+    <button class="btn" data-act="top10">Top 10</button>
+    <span style="color:var(--muted);font-size:12.5px;margin-left:auto">Click a name to toggle · hover to highlight</span>
+  </div>
+
+  <div class="layout">
+    <div class="card"><div class="chartbox"><canvas id="chart"></canvas></div></div>
+    <div class="card legend"><h3>Net worth — latest</h3><div id="legend"></div></div>
+  </div>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+
+// 20 visually distinct colors
+const PALETTE = [
+  "#ff6b6b","#4dd4ac","#5b9dff","#ffd166","#c792ea",
+  "#ff9f43","#2ec4b6","#e84393","#7bed9f","#ffa8d2",
+  "#54a0ff","#f6e58d","#a29bfe","#ff7979","#26de81",
+  "#fd79a8","#00cec9","#fab1a0","#74b9ff","#e17055"
+];
+
+const fmtB = (v)=> "$"+ (v>=100 ? v.toFixed(0) : v.toFixed(1)) + "B";
+
+const people = DATA.people;
+const datasets = people.map((p,i)=>({
+  label: p.name,
+  data: p.series.map(s=>({x:s.d, y:s.w})),
+  borderColor: PALETTE[i % PALETTE.length],
+  backgroundColor: PALETTE[i % PALETTE.length],
+  borderWidth: 2,
+  pointRadius: 0,
+  pointHoverRadius: 5,
+  tension: 0.25,
+  spanGaps: true,
+  _idx: i,
+}));
+
+const ctx = document.getElementById('chart');
+const chart = new Chart(ctx, {
+  type:'line',
+  data:{datasets},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    animation:{duration:600},
+    interaction:{mode:'nearest', intersect:false, axis:'xy'},
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#0b1020', borderColor:'#2a3a5e', borderWidth:1,
+        titleColor:'#e8edf7', bodyColor:'#cdd7ef', padding:10,
+        callbacks:{
+          title:(items)=>{
+            const d = new Date(items[0].parsed.x);
+            return d.toLocaleDateString('en-US',{year:'numeric',month:'short'});
+          },
+          label:(it)=> ` ${it.dataset.label}: ${fmtB(it.parsed.y)}`
+        }
+      }
+    },
+    scales:{
+      x:{ type:'time', time:{unit:'year'},
+        grid:{color:'#18233e'}, ticks:{color:'#8aa0c8'},
+        border:{color:'#2a3a5e'} },
+      y:{ beginAtZero:true,
+        title:{display:true, text:'Estimated net worth (USD billions)', color:'#9fb2d6'},
+        grid:{color:'#18233e'},
+        ticks:{color:'#8aa0c8', callback:(v)=>'$'+v+'B'},
+        border:{color:'#2a3a5e'} }
+    }
+  }
+});
+
+// ---- custom legend ----
+const legendEl = document.getElementById('legend');
+const items = people.map((p,i)=>{
+  const row = document.createElement('div');
+  row.className='li'; row.dataset.idx=i;
+  row.innerHTML =
+    `<span class="rk">${p.latestRank}</span>`+
+    `<span class="sw" style="background:${PALETTE[i%PALETTE.length]}"></span>`+
+    `<span class="nm" title="${p.name}${p.source? ' — '+p.source:''}">${p.name}</span>`+
+    `<span class="wv">${fmtB(p.latestWorth)}</span>`;
+  legendEl.appendChild(row);
+  return row;
+});
+
+function setVisible(i, vis){
+  chart.setDatasetVisibility(i, vis);
+  items[i].classList.toggle('off', !vis);
+}
+function refresh(){ chart.update(); }
+
+items.forEach((row,i)=>{
+  row.addEventListener('click', ()=>{
+    setVisible(i, !chart.isDatasetVisible(i)); refresh();
+  });
+  row.addEventListener('mouseenter', ()=>{
+    datasets.forEach((ds,j)=>{
+      ds.borderWidth = (j===i)?4:1;
+      ds.borderColor = (j===i)?PALETTE[i%PALETTE.length]
+        : PALETTE[j%PALETTE.length]+'33';
+    });
+    chart.update('none');
+  });
+  row.addEventListener('mouseleave', ()=>{
+    datasets.forEach((ds,j)=>{ ds.borderWidth=2; ds.borderColor=PALETTE[j%PALETTE.length]; });
+    chart.update('none');
+  });
+});
+
+// ---- toolbar ----
+document.querySelectorAll('.toolbar .btn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const act=b.dataset.act;
+    people.forEach((p,i)=>{
+      let vis=true;
+      if(act==='none') vis=false;
+      else if(act==='top5') vis = p.latestRank<=5;
+      else if(act==='top10') vis = p.latestRank<=10;
+      setVisible(i, vis);
+    });
+    refresh();
+  });
+});
+
+// ---- header meta ----
+const dr = DATA.dateRange;
+const fmtD = (s)=> new Date(s).toLocaleDateString('en-US',{year:'numeric',month:'short'});
+document.getElementById('stats').innerHTML =
+  `<span><b>${people.length}</b> billionaires</span>`+
+  `<span><b>${DATA.snapshotCount}</b> monthly snapshots</span>`+
+  `<span><b>${fmtD(dr[0])} – ${fmtD(dr[1])}</b></span>`;
+document.getElementById('src').innerHTML =
+  `Source: ${DATA.source}. Values are estimated real-time net worth in ${DATA.unit}.`;
+document.getElementById('footer').innerHTML =
+  `Data captured from ${DATA.snapshotCount} archived monthly snapshots of `+
+  `<a href="https://www.forbes.com/real-time-billionaires/" target="_blank" rel="noopener">Forbes Real-Time Billionaires</a> `+
+  `via the <a href="https://web.archive.org/" target="_blank" rel="noopener">Internet Archive Wayback Machine</a>. `+
+  `"Top 20" = the 20 wealthiest in the most recent snapshot (${fmtD(DATA.generated)}), with each person's history traced backward. `+
+  `Lines begin when a person first appears in the captured data; gaps reflect months with no archived snapshot. `+
+  `Generated ${DATA.generated}.`;
+</script>
+</body>
+</html>

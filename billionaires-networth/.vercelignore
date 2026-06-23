@@ -1,0 +1,7 @@
+# Only index.html, data.json and vercel.json are needed for the live site.
+.cache
+scripts
+update.sh
+index.template.html
+README.md
+*.png
